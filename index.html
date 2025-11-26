@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Thêm viewport để tối ưu hóa di động -->
+    <title>汉语普通话语音常识</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin: 0; 
+            padding-bottom: 300px; /* Mặc định cho màn hình lớn */
+            background-color: #f7fbf3; /*f7fbf3  3f4040*/
+        }
+        #gameContainer {
+            display: block;
+            min-height: calc(100vh - 150px); /* Đảm bảo nội dung chiếm đủ chiều cao màn hình */
+        }
+        #infoBox { 
+            width: 95%; 
+            max-width: 700px;
+            min-height: 100px; 
+            margin: 0 auto; 
+            border: 2px solid #feeec9; /*041b31 1f4263*/
+            background: #fede94; /*ecf2e4 fefefc fede94 */
+            color: #5b5b5b; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: clamp(40px, 5vw, 60px);
+            font-weight: bold;
+        }
+        #contactBox { 
+            width: 90%; 
+            max-width: 700px;
+            min-height: 25px; 
+            margin: 0px auto; 
+            border: 2px solid #feeec9; 
+            background: #fede94; 
+            color: #6b6b6b; 
+            display: flex; 
+            align-items: center; 
+            justify-content: left; 
+            padding-left: 20px;
+            font-size: clamp(16px, 2vw, 20px); 
+            font-weight: bold;
+        }
+        #instructionBox { 
+            width: 90%; 
+            max-width: 700px;
+            min-height: 25px; 
+            margin: 0px auto; 
+            border: 2px solid #feeec9; 
+            background: #fede94; 
+            color: #6b6b6b; 
+            display: flex; 
+            align-items: center; 
+            justify-content: left; 
+            padding-left: 20px;
+            font-size: clamp(16px, 2vw, 20px); 
+            font-weight: bold;
+        }
+        #controls { 
+            position: fixed; /* Cố định ở cuối màn hình */
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 800px; /* Giới hạn chiều rộng tối đa */
+            background: #f7fbf3;
+                        border: 3px solid #f7fbf3;                        
+            padding: 10px 0; 
+           /* box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2); */
+            z-index: 1000; 
+        }
+        #controls div {
+            margin: 5px 0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        button { 
+            padding: 8px 8px; 
+            margin: 0 5px; 
+            cursor: pointer; 
+            border: 2px solid #fede94; 
+            background: #fede94; /*192332*/
+                        box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+            color: #5b5b5b; 
+            font-size: 28px; 
+            border-radius: 5px; 
+        }
+        #sentenceNumber { 
+            width: 50px; 
+            padding: 10px; 
+            text-align: center; 
+            border: 3px solid #fede94; /*041b31 68838B*/
+            background: #f8e5ba; 
+            color: #000; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            -moz-appearance: textfield; 
+        }
+        #sentenceNumber::-webkit-inner-spin-button, 
+        #sentenceNumber::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        #sentenceNumber:disabled { 
+            background: #eee; 
+        }
+        .disabled { 
+            cursor: not-allowed; 
+            pointer-events: none; 
+        }
+        .active-mode { 
+            border: 3px solid #b6d7a8; 
+        }
+        #indicator { 
+            width: 95%;
+                        max-width: 700px; 
+            min-height: 50px; 
+            margin: 10px auto; 
+                        padding: 5px;
+            border: 3px solid #fed16a; 
+            background: #ffffe0; 
+            border-radius: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        #optionsContainer {
+            width: 100%;
+            max-width: 700px;
+            margin: 10px auto;
+        }
+        .optionBtn {
+            width: 95%; 
+            max-width: 700px;
+            padding: 10px;
+            margin: 5px 0;
+            border: 2px solid #ffffff;
+            background: #ffffff; /*E6EDD9*/
+            color: #000000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            font-size: 45px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .optionBtn:hover {
+            background: #D2E4C4;
+        }
+        .correct {
+            background: #B7D7AA !important;
+        }
+        .wrong {
+            background: #CE6D5E !important;
+        }
+        #score { 
+            display: none; 
+            width: 100%;
+            max-width: 700px;
+            margin: 10px auto; 
+            color: #FF6820; 
+            font-size: 30px; 
+            text-align: center;
+        }
+        #wrongSentences { 
+            display: none; 
+            width: 95%; 
+            max-width: 700px; 
+            margin: 10px auto; 
+            padding: 10px; 
+            border: 2px solid #CE6D5E; 
+            background: #FFF0F0; 
+            color: #CE6D5E; 
+            font-size: 30px; 
+            text-align: left; 
+            border-radius: 5px; 
+        }
+        #results { 
+            display: none; 
+            width: 95%;
+            max-width: 700px;        
+            margin: 10px auto; 
+            padding: 10px; 
+            border: 2px solid #734A2E; 
+            background: #fffbef; 
+            color: #000; 
+            font-size: 30px; 
+            text-align: left; 
+            border-radius: 5px; 
+            white-space: pre-line;
+        }
+
+        /* Media query cho thiết bị di động */
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 200px; /* Giảm padding-bottom cho điện thoại */
+            }
+            #controls {
+                padding: 5px 0; /* Giảm padding */
+            }
+            button {
+                padding: 6px 6px; /* Giảm kích thước nút */
+                font-size: 20px; /* Giảm kích thước chữ */
+            }
+            #sentenceNumber {
+                width: 40px; /* Giảm chiều rộng */
+                padding: 8px; /* Giảm padding */
+                font-size: 14px; /* Giảm kích thước chữ */
+            }
+            .optionBtn {
+                font-size: 30px; /* Giảm kích thước chữ cho đáp án */
+                padding: 8px; /* Giảm padding */
+            }
+            #infoBox {
+                font-size: clamp(30px, 4vw, 40px); /* Giảm kích thước chữ */
+            }
+            #contactBox, #instructionBox {
+                font-size: clamp(14px, 2vw, 16px); /* Giảm kích thước chữ */
+            }
+            #indicator {
+                min-height: 40px; /* Giảm chiều cao tối thiểu */
+            }
+            #results, #wrongSentences, #score {
+                font-size: 24px; /* Giảm kích thước chữ */
+                                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="infoBox">汉语普通话<br>语音常识</div>
+        <div id="contactBox">讲师-阮玉煌 | Weixin：XiDeYueNanYu</div>
+        <div id="instructionBox">辅助学习越南语资料</div>
+        <div id="indicator"></div>
+        <div id="optionsContainer"></div>
+        <div id="results"></div>
+        <div id="score">0/0</div>
+        <div id="wrongSentences"></div>
+    </div>
+    <div id="controls">
+        <div>
+            <button id="freeModeBtn" class="active-mode">自由模式</button>
+            <button id="testModeBtn">作业模式</button>
+        </div>
+        <div>
+            <button id="autoContinueBtn">自动继续</button>
+            <button id="showHideBtn">显示-隐藏</button>
+        </div>
+        <div>
+            <button id="prevBtn">◀</button>
+            <input type="text" id="sentenceNumber" inputmode="numeric" pattern="[0-9]*">
+            <button id="nextBtn">▶</button>
+            <button id="replayBtn">再听一遍</button>
+        </div>
+    </div>
+    <audio id="mainAudio" src="audio.mp3"></audio>
+    <audio id="correctAudio" src="Dung.mp3"></audio>
+    <audio id="wrongAudio" src="Sai.mp3"></audio>
+
+    <script>
+        const audio = document.getElementById('mainAudio');
+        const correctAudio = document.getElementById('correctAudio');
+        const wrongAudio = document.getElementById('wrongAudio');
+        const indicator = document.getElementById('indicator');
+        const sentenceNumber = document.getElementById('sentenceNumber');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const replayBtn = document.getElementById('replayBtn');
+        const freeModeBtn = document.getElementById('freeModeBtn');
+        const testModeBtn = document.getElementById('testModeBtn');
+        const autoContinueBtn = document.getElementById('autoContinueBtn');
+        const showHideBtn = document.getElementById('showHideBtn');
+        const scoreDisplay = document.getElementById('score');
+        const wrongSentencesDisplay = document.getElementById('wrongSentences');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const resultsDisplay = document.getElementById('results');
+
+        const buttons = [prevBtn, nextBtn, replayBtn, freeModeBtn, testModeBtn, autoContinueBtn, showHideBtn];
+
+const sentences = [
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "双唇音",
+        "translation": "辅音 b [p] 的发音器官是？",
+        "options": [
+            "唇齿音",
+            "双唇音",
+            "舌尖前音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "唇齿音",
+        "translation": "辅音 f [f] 的发音器官是？",
+        "options": [
+            "舌根音",
+            "双唇音",
+            "唇齿音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖前音",
+        "translation": "辅音 z [ts] 的发音器官是？",
+        "options": [
+            "舌尖前音",
+            "舌尖后音",
+            "舌面音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖中音",
+        "translation": "辅音 d [t] 的发音器官是？",
+        "options": [
+            "舌尖后音",
+            "舌根音",
+            "舌尖中音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖后音",
+        "translation": "辅音 zh [tʂ] 的发音器官是？",
+        "options": [
+            "舌面音",
+            "舌尖前音",
+            "舌尖后音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌面音",
+        "translation": "辅音 j [tɕ] 的发音器官是？",
+        "options": [
+            "舌根音",
+            "舌面音",
+            "舌尖中音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌根音",
+        "translation": "辅音 g [k] 的发音器官是？",
+        "options": [
+            "舌面音",
+            "舌根音",
+            "舌尖后音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "双唇音",
+        "translation": "辅音 p [pʰ] 的发音器官是？",
+        "options": [
+            "唇齿音",
+            "舌尖中音",
+            "双唇音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "双唇音",
+        "translation": "辅音 m [m] 的发音器官是？",
+        "options": [
+            "双唇音",
+            "舌根音",
+            "舌尖前音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖中音",
+        "translation": "辅音 t [tʰ] 的发音器官是？",
+        "options": [
+            "舌尖后音",
+            "舌尖中音",
+            "舌面音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖中音",
+        "translation": "辅音 n [n] 的发音器官是？",
+        "options": [
+            "舌尖中音",
+            "舌根音",
+            "舌尖前音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖中音",
+        "translation": "辅音 l [l] 的发音器官是？",
+        "options": [
+            "双唇音",
+            "舌尖中音",
+            "舌根音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌根音",
+        "translation": "辅音 k [kʰ] 的发音器官是？",
+        "options": [
+            "舌面音",
+            "舌尖后音",
+            "舌根音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌根音",
+        "translation": "辅音 h [x] 的发音器官是？",
+        "options": [
+            "舌根音",
+            "舌尖前音",
+            "唇齿音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌面音",
+        "translation": "辅音 q [tɕʰ] 的发音器官是？",
+        "options": [
+            "舌面音",
+            "舌尖中音",
+            "舌尖后音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌面音",
+        "translation": "辅音 x [ɕ] 的发音器官是？",
+        "options": [
+            "舌根音",
+            "舌尖前音",
+            "舌面音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖后音",
+        "translation": "辅音 ch [tʂʰ] 的发音器官是？",
+        "options": [
+            "舌面音",
+            "舌尖后音",
+            "舌尖前音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖后音",
+        "translation": "辅音 sh [ʂ] 的发音器官是？",
+        "options": [
+            "舌尖前音",
+            "舌根音",
+            "舌尖后音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖后音",
+        "translation": "辅音 r [ʐ/ɻ] 的发音器官是？",
+        "options": [
+            "舌尖中音",
+            "舌尖后音",
+            "舌面音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖前音",
+        "translation": "辅音 c [tsʰ] 的发音器官是？",
+        "options": [
+            "舌尖后音",
+            "舌尖前音",
+            "舌根音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖前音",
+        "translation": "辅音 s [s] 的发音器官是？",
+        "options": [
+            "舌尖前音",
+            "舌尖后音",
+            "双唇音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖抵住上齿龈",
+        "translation": "辅音 d [t] 的成阻位置是？",
+        "options": [
+            "舌尖抵住上齿背",
+            "舌尖抵住上齿龈",
+            "舌面前部抵住硬腭前部"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖抵住上齿龈",
+        "translation": "辅音 t [tʰ] 的成阻位置是？",
+        "options": [
+            "舌根抵住软腭",
+            "舌尖抵住上齿龈",
+            "舌尖接近硬腭前部"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖抵住上齿龈",
+        "translation": "辅音 n [n] 的成阻位置是？",
+        "options": [
+            "舌尖抵住上齿龈",
+            "舌面前部抵住硬腭前部",
+            "舌尖抵住上齿背"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖抵住上齿龈",
+        "translation": "辅音 l [l] 的成阻位置是？",
+        "options": [
+            "舌根抵住软腭",
+            "舌尖抵住上齿背",
+            "舌尖抵住上齿龈"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖接近硬腭前部",
+        "translation": "辅音 zh [tʂ] 的成阻位置是？",
+        "options": [
+            "舌尖接近硬腭前部",
+            "舌面前部抵住硬腭前部",
+            "舌尖抵住上齿背"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖接近硬腭前部",
+        "translation": "辅音 ch [tʂʰ] 的成阻位置是？",
+        "options": [
+            "舌根抵住软腭",
+            "舌尖抵住上齿龈",
+            "舌尖接近硬腭前部"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖接近硬腭前部",
+        "translation": "辅音 sh [ʂ] 的成阻位置是？",
+        "options": [
+            "舌尖接近硬腭前部",
+            "舌尖抵住上齿背",
+            "舌面前部接近硬腭前部"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖接近硬腭前部",
+        "translation": "辅音 r [ʐ/ɻ] 的成阻位置是？",
+        "options": [
+            "舌根接近软腭",
+            "舌尖接近硬腭前部",
+            "舌尖抵住上齿龈"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖抵住上齿背",
+        "translation": "辅音 z [ts] 的成阻位置是？",
+        "options": [
+            "舌尖接近硬腭前部",
+            "舌尖抵住上齿龈",
+            "舌尖抵住上齿背"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖抵住上齿背",
+        "translation": "辅音 c [tsʰ] 的成阻位置是？",
+        "options": [
+            "舌尖抵住上齿背",
+            "舌面前部抵住硬腭前部",
+            "舌根抵住软腭"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌尖抵住上齿背",
+        "translation": "辅音 s [s] 的成阻位置是？",
+        "options": [
+            "舌尖接近硬腭前部",
+            "舌尖抵住上齿背",
+            "舌尖抵住上齿龈"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌面前部抵住硬腭前部",
+        "translation": "辅音 j [tɕ] 的成阻位置是？",
+        "options": [
+            "舌尖抵住上齿龈",
+            "舌面前部抵住硬腭前部",
+            "舌根抵住软腭"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌面前部抵住硬腭前部",
+        "translation": "辅音 q [tɕʰ] 的成阻位置是？",
+        "options": [
+            "舌面前部抵住硬腭前部",
+            "舌尖接近硬腭前部",
+            "舌尖抵住上齿背"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌面前部接近硬腭前部",
+        "translation": "辅音 x [ɕ] 的成阻位置是？",
+        "options": [
+            "舌尖接近硬腭前部",
+            "舌根接近软腭",
+            "舌面前部接近硬腭前部"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌根抵住软腭",
+        "translation": "辅音 g [k] 的成阻位置是？",
+        "options": [
+            "舌面前部抵住硬腭前部",
+            "舌根抵住软腭",
+            "舌尖抵住上齿龈"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌根抵住软腭",
+        "translation": "辅音 k [kʰ] 的成阻位置是？",
+        "options": [
+            "舌根抵住软腭",
+            "舌尖接近硬腭前部",
+            "舌面前部抵住硬腭前部"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "舌根接近软腭",
+        "translation": "辅音 h [x] 的成阻位置是？",
+        "options": [
+            "舌尖接近硬腭前部",
+            "舌根接近软腭",
+            "舌面前部接近硬腭前部"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "发音时声带不振动",
+        "translation": "在语音学中，“清音”指的是？",
+        "options": [
+            "发音时声带振动",
+            "发音时气流强烈喷出",
+            "发音时声带不振动"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "发音时声带振动",
+        "translation": "在语音学中，“浊音”指的是？",
+        "options": [
+            "发音时声带不振动",
+            "发音时声带振动",
+            "发音时气流从鼻腔通过"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "发音时气流在口腔中完全受阻，然后突然释放",
+        "translation": "“塞音”（或爆破音）的发音特点是？",
+        "options": [
+            "发音时气流在口腔中形成狭窄通道产生摩擦",
+            "发音时气流从舌头两侧通过",
+            "发音时气流在口腔中完全受阻，然后突然释放"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "发音时气流在口腔中完全受阻，同时软腭下降，气流从鼻腔通过",
+        "translation": "“鼻音”的发音特点是？",
+        "options": [
+            "发音时气流在口腔中完全受阻，然后突然释放",
+            "发音时气流在口腔中完全受阻，同时软腭下降，气流从鼻腔通过",
+            "发音时气流从舌头两侧通过"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "发音时气流在口腔中形成狭窄通道产生摩擦",
+        "translation": "“擦音”的发音特点是？",
+        "options": [
+            "发音时气流在口腔中完全受阻，然后突然释放",
+            "发音时先完全阻塞然后转为狭窄通道",
+            "发音时气流在口腔中形成狭窄通道产生摩擦"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "发音时先完全阻塞然后转为狭窄通道，产生摩擦",
+        "translation": "“塞擦音”的发音特点是？",
+        "options": [
+            "发音时先完全阻塞然后转为狭窄通道，产生摩擦",
+            "发音时气流在口腔中形成狭窄通道产生摩擦",
+            "发音时气流从舌头两侧通过"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "发音时气流从舌头两侧通过",
+        "translation": "“边音”的发音特点是？",
+        "options": [
+            "发音时气流在口腔中完全受阻",
+            "发音时气流从舌头两侧通过",
+            "发音时气流同时从口腔和鼻腔通过"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "辅音除阻后伴随一段强烈的气流",
+        "translation": "在语音学中，“送气”指的是？",
+        "options": [
+            "发音时声带振动",
+            "辅音除阻后伴随一段强烈的气流",
+            "发音时气流从鼻腔通过"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、不送气、塞音",
+        "translation": "辅音 b [p] 的发音方法是？",
+        "options": [
+            "清、不送气、塞音",
+            "清、送气、塞音",
+            "浊、鼻音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、送气、塞音",
+        "translation": "辅音 p [pʰ] 的发音方法是？",
+        "options": [
+            "清、不送气、塞音",
+            "清、送气、塞音",
+            "浊、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "浊、鼻音",
+        "translation": "辅音 m [m] 的发音方法是？",
+        "options": [
+            "清、塞音",
+            "浊、边音",
+            "浊、鼻音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、擦音",
+        "translation": "辅音 f [f] 的发音方法是？",
+        "options": [
+            "清、塞擦音",
+            "清、擦音",
+            "浊、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、不送气、塞音",
+        "translation": "辅音 d [t] 的发音方法是？",
+        "options": [
+            "清、送气、塞音",
+            "清、不送气、塞音",
+            "浊、鼻音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、送气、塞音",
+        "translation": "辅音 t [tʰ] 的发音方法是？",
+        "options": [
+            "清、不送气、塞音",
+            "浊、边音",
+            "清、送气、塞音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "浊、鼻音",
+        "translation": "辅音 n [n] 的发音方法是？",
+        "options": [
+            "浊、鼻音",
+            "清、擦音",
+            "浊、边音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "浊、边音",
+        "translation": "辅音 l [l] 的发音方法是？",
+        "options": [
+            "浊、鼻音",
+            "浊、边音",
+            "清、塞音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、不送气、塞音",
+        "translation": "辅音 g [k] 的发音方法是？",
+        "options": [
+            "清、送气、塞音",
+            "清、不送气、塞音",
+            "清、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、送气、塞音",
+        "translation": "辅音 k [kʰ] 的发音方法是？",
+        "options": [
+            "清、不送气、塞音",
+            "清、送气、塞音",
+            "浊、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、擦音",
+        "translation": "辅音 h [x] 的发音方法是？",
+        "options": [
+            "清、塞擦音",
+            "浊、鼻音",
+            "清、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、不送气、塞擦音",
+        "translation": "辅音 j [tɕ] 的发音方法是？",
+        "options": [
+            "清、送气、塞擦音",
+            "清、不送气、塞擦音",
+            "清、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、送气、塞擦音",
+        "translation": "辅音 q [tɕʰ] 的发音方法是？",
+        "options": [
+            "清、不送气、塞擦音",
+            "清、送气、塞擦音",
+            "浊、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、擦音",
+        "translation": "辅音 x [ɕ] 的发音方法是？",
+        "options": [
+            "清、擦音",
+            "清、塞音",
+            "清、塞擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、不送气、塞擦音",
+        "translation": "辅音 zh [tʂ] 的发音方法是？",
+        "options": [
+            "清、送气、塞擦音",
+            "清、擦音",
+            "清、不送气、塞擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、送气、塞擦音",
+        "translation": "辅音 ch [tʂʰ] 的发音方法是？",
+        "options": [
+            "清、不送气、塞擦音",
+            "清、送气、塞擦音",
+            "浊、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、擦音",
+        "translation": "辅音 sh [ʂ] 的发音方法是？",
+        "options": [
+            "清、塞擦音",
+            "清、擦音",
+            "浊、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "浊、擦音",
+        "translation": "辅音 r [ʐ/ɻ] 的发音方法是？",
+        "options": [
+            "清、擦音",
+            "浊、擦音",
+            "清、塞擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、不送气、塞擦音",
+        "translation": "辅音 z [ts] 的发音方法是？",
+        "options": [
+            "清、送气、塞擦音",
+            "清、不送气、塞擦音",
+            "清、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、送气、塞擦音",
+        "translation": "辅音 c [tsʰ] 的发音方法是？",
+        "options": [
+            "清、不送气、塞擦音",
+            "清、擦音",
+            "清、送气、塞擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "清、擦音",
+        "translation": "辅音 s [s] 的发音方法是？",
+        "options": [
+            "清、塞擦音",
+            "清、擦音",
+            "浊、擦音"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "b [p], p [pʰ], m [m]",
+        "translation": "下列哪组辅音都具有“双唇音”的发音部位？",
+        "options": [
+            "b [p], p [pʰ], m [m]",
+            "b [p], p [pʰ], f [f]",
+            "p [pʰ], m [m], f [f]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "z [ts], c [tsʰ], s [s]",
+        "translation": "下列哪组辅音都具有“舌尖前音”的发音部位？",
+        "options": [
+            "z [ts], c [tsʰ], zh [tʂ]",
+            "z [ts], c [tsʰ], s [s]",
+            "c [tsʰ], s [s], sh [ʂ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "d [t], t [tʰ], n [n], l [l]",
+        "translation": "下列哪组辅音都具有“舌尖中音”的发音部位？",
+        "options": [
+            "d [t], t [tʰ], z [ts], c [tsʰ]",
+            "d [t], t [tʰ], n [n], l [l]",
+            "t [tʰ], n [n], l [l], s [s]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "zh [tʂ], ch [tʂʰ], sh [ʂ], r [ʐ/ɻ]",
+        "translation": "下列哪组辅音都具有“舌尖后音”的发音部位？",
+        "options": [
+            "zh [tʂ], ch [tʂʰ], sh [ʂ], j [tɕ]",
+            "z [ts], zh [tʂ], ch [tʂʰ], r [ʐ/ɻ]",
+            "zh [tʂ], ch [tʂʰ], sh [ʂ], r [ʐ/ɻ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "j [tɕ], q [tɕʰ], x [ɕ]",
+        "translation": "下列哪组辅音都具有“舌面音”的发音部位？",
+        "options": [
+            "j [tɕ], q [tɕʰ], x [ɕ]",
+            "j [tɕ], q [tɕʰ], h [x]",
+            "x [ɕ], sh [ʂ], r [ʐ/ɻ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "g [k], k [kʰ], h [x]",
+        "translation": "下列哪组辅音都具有“舌根音”的发音部位？",
+        "options": [
+            "g [k], k [kʰ], ng [ŋ]",
+            "g [k], k [kʰ], h [x]",
+            "k [kʰ], h [x], x [ɕ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "b [p], p [pʰ]",
+        "translation": "下列哪组辅音是“双唇音”中的“塞音”？",
+        "options": [
+            "b [p], m [m]",
+            "b [p], p [pʰ]",
+            "p [pʰ], m [m]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "z [ts], c [tsʰ]",
+        "translation": "下列哪组辅音是“舌尖前音”中的“塞擦音”？",
+        "options": [
+            "z [ts], s [s]",
+            "z [ts], c [tsʰ]",
+            "c [tsʰ], s [s]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "zh [tʂ], ch [tʂʰ]",
+        "translation": "下列哪组辅音是“舌尖后音”中的“塞擦音”？",
+        "options": [
+            "zh [tʂ], sh [ʂ]",
+            "sh [ʂ], r [ʐ/ɻ]",
+            "zh [tʂ], ch [tʂʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "j [tɕ], q [tɕʰ]",
+        "translation": "下列哪组辅音是“舌面音”中的“塞擦音”？",
+        "options": [
+            "j [tɕ], x [ɕ]",
+            "j [tɕ], q [tɕʰ]",
+            "q [tɕʰ], x [ɕ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "b [p], d [t], g [k]",
+        "translation": "下列哪组辅音都是“清、不送气、塞音”？",
+        "options": [
+            "b [p], d [t], g [k]",
+            "p [pʰ], t [tʰ], k [kʰ]",
+            "b [p], p [pʰ], m [m]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "p [pʰ], t [tʰ], k [kʰ]",
+        "translation": "下列哪组辅音都是“清、送气、塞音”？",
+        "options": [
+            "b [p], d [t], g [k]",
+            "p [pʰ], t [tʰ], k [kʰ]",
+            "z [ts], c [tsʰ], zh [tʂ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "z [ts], zh [tʂ], j [tɕ]",
+        "translation": "下列哪组辅音都是“清、不送气、塞擦音”？",
+        "options": [
+            "z [ts], c [tsʰ], s [s]",
+            "z [ts], zh [tʂ], j [tɕ]",
+            "c [tsʰ], ch [tʂʰ], q [tɕʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "c [tsʰ], ch [tʂʰ], q [tɕʰ]",
+        "translation": "下列哪组辅音都是“清、送气、塞擦音”？",
+        "options": [
+            "z [ts], zh [tʂ], j [tɕ]",
+            "c [tsʰ], ch [tʂʰ], q [tɕʰ]",
+            "s [s], sh [ʂ], x [ɕ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "f [f], s [s], sh [ʂ], x [ɕ], h [x]",
+        "translation": "下列哪组辅音都是“清、擦音”？",
+        "options": [
+            "f [f], s [s], sh [ʂ], x [ɕ], h [x]",
+            "f [f], s [s], sh [ʂ], r [ʐ], h [x]",
+            "s [s], sh [ʂ], x [ɕ], j [tɕ], q [tɕʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "m [m], n [n]",
+        "translation": "下列哪组辅音都是“浊、鼻音”？（注：普通话中 ng [ŋ] 只作韵尾，此处讨论作声母的辅音）",
+        "options": [
+            "m [m], n [n], l [l]",
+            "m [m], n [n], r [ʐ]",
+            "m [m], n [n]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "l [l]",
+        "translation": "下列哪个辅音是“浊、边音”？（注：在普通话中，这是唯一的边音声母）",
+        "options": [
+            "l [l]",
+            "r [ʐ]",
+            "n [n]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "r [ʐ]",
+        "translation": "下列哪个辅音是“浊、擦音”？（注：在普通话声母中，这是唯一的浊擦音）",
+        "options": [
+            "sh [ʂ]",
+            "r [ʐ]",
+            "x [ɕ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "b [p], p [pʰ], f [f]",
+        "translation": "下列哪组辅音都是“清音”？（请选择一组全部由清音构成的辅音）",
+        "options": [
+            "b [p], p [pʰ], m [m]",
+            "b [p], p [pʰ], f [f]",
+            "m [m], n [n], l [l]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "m [m], n [n], l [l], r [ʐ]",
+        "translation": "下列哪组辅音都是“浊音”？（请选择一组全部由浊音构成的辅音）",
+        "options": [
+            "b [p], d [t], g [k]",
+            "m [m], n [n], l [l], r [ʐ]",
+            "p [pʰ], t [tʰ], k [kʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[p]",
+        "translation": "辅音 b 的国际音标音值是什么？",
+        "options": [
+            "[b]",
+            "[p]",
+            "[pʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[pʰ]",
+        "translation": "辅音 p 的国际音标音值是什么？",
+        "options": [
+            "[p]",
+            "[b]",
+            "[pʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[m]",
+        "translation": "辅音 m 的国际音标音值是什么？",
+        "options": [
+            "[n]",
+            "[m]",
+            "[ŋ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[f]",
+        "translation": "辅音 f 的国际音标音值是什么？",
+        "options": [
+            "[v]",
+            "[f]",
+            "[x]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[t]",
+        "translation": "辅音 d 的国际音标音值是什么？",
+        "options": [
+            "[d]",
+            "[t]",
+            "[tʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[tʰ]",
+        "translation": "辅音 t 的国际音标音值是什么？",
+        "options": [
+            "[t]",
+            "[d]",
+            "[tʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[n]",
+        "translation": "辅音 n 的国际音标音值是什么？",
+        "options": [
+            "[m]",
+            "[n]",
+            "[l]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[l]",
+        "translation": "辅音 l 的国际音标音值是什么？",
+        "options": [
+            "[n]",
+            "[r]",
+            "[l]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[k]",
+        "translation": "辅音 g 的国际音标音值是什么？",
+        "options": [
+            "[g]",
+            "[k]",
+            "[kʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[kʰ]",
+        "translation": "辅音 k 的国际音标音值是什么？",
+        "options": [
+            "[k]",
+            "[g]",
+            "[kʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[x]",
+        "translation": "辅音 h 的国际音标音值是什么？",
+        "options": [
+            "[h]",
+            "[x]",
+            "[f]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[tɕ]",
+        "translation": "辅音 j 的国际音标音值是什么？",
+        "options": [
+            "[tɕ]",
+            "[tɕʰ]",
+            "[dʑ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[tɕʰ]",
+        "translation": "辅音 q 的国际音标音值是什么？",
+        "options": [
+            "[tɕ]",
+            "[tɕʰ]",
+            "[ɕ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[ɕ]",
+        "translation": "辅音 x 的国际音标音值是什么？",
+        "options": [
+            "[tɕ]",
+            "[tɕʰ]",
+            "[ɕ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[tʂ]",
+        "translation": "辅音 zh 的国际音标音值是什么？",
+        "options": [
+            "[tʂ]",
+            "[tʂʰ]",
+            "[ts]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[tʂʰ]",
+        "translation": "辅音 ch 的国际音标音值是什么？",
+        "options": [
+            "[tʂ]",
+            "[tʂʰ]",
+            "[tsʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[ʂ]",
+        "translation": "辅音 sh 的国际音标音值是什么？",
+        "options": [
+            "[ʂ]",
+            "[s]",
+            "[ɕ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[ʐ]",
+        "translation": "辅音 r 的国际音标音值是什么？",
+        "options": [
+            "[ʂ]",
+            "[ʐ]",
+            "[ɻ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[ts]",
+        "translation": "辅音 z 的国际音标音值是什么？",
+        "options": [
+            "[ts]",
+            "[tsʰ]",
+            "[dz]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[tsʰ]",
+        "translation": "辅音 c 的国际音标音值是什么？",
+        "options": [
+            "[ts]",
+            "[tsʰ]",
+            "[tʂʰ]"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 0.003528,
+        "end": 0.065464,
+        "correctAnswer": "[s]",
+        "translation": "辅音 s 的国际音标音值是什么？",
+        "options": [
+            "[s]",
+            "[ʂ]",
+            "[ɕ]"
+        ]
+    }
+];
+
+        let currentIndex = 0;
+        let isFreeMode = true;
+        let correctCount = 0;
+        let isPlaying = false;
+        let correctSentences = new Set();
+        let wrongSentences = new Set();
+        let autoContinue = false;
+        let showAnswer = false;
+        let userAnswers = [];
+
+        // Fisher-Yates shuffle algorithm
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function init() {
+            updateSentenceDisplay();
+        }
+
+        function updateSentenceDisplay() {
+            sentenceNumber.value = currentIndex + 1;
+            indicator.style.background = '#ffffe0';
+            if (isFreeMode && showAnswer) {
+                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #2f2f2f;">${sentences[currentIndex].translation}</div>
+                `;
+            } else {
+                indicator.innerHTML = '';
+            }
+            updateOptions();
+            if (!isFreeMode) updateScore();
+        }
+
+        function updateOptions() {
+            optionsContainer.innerHTML = '';
+            const shuffledOptions = shuffleArray(sentences[currentIndex].options);
+            shuffledOptions.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'optionBtn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function playCurrentSentence() {
+            if (isPlaying) audio.pause();
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            sentenceNumber.disabled = true;
+            isPlaying = true;
+            audio.src = sentences[currentIndex].audioFile;
+            audio.currentTime = sentences[currentIndex].start;
+            audio.play().catch(error => {
+                console.error('Audio playback failed:', error);
+                alert('Vui lòng nhấn nút “再听一遍” để phát âm thanh.');
+                buttons.forEach(btn => btn.classList.remove('disabled'));
+                sentenceNumber.disabled = false;
+                isPlaying = false;
+            });
+
+            audio.ontimeupdate = () => {
+                if (audio.currentTime >= sentences[currentIndex].end) {
+                    audio.pause();
+                    audio.ontimeupdate = null;
+                    buttons.forEach(btn => btn.classList.remove('disabled'));
+                    sentenceNumber.disabled = false;
+                    isPlaying = false;
+                }
+            };
+        }
+
+        function moveSentence(direction) {
+            currentIndex = (currentIndex + direction + sentences.length) % sentences.length;
+            updateSentenceDisplay();
+            playCurrentSentence();
+        }
+
+        function checkAnswer(selectedAnswer) {
+            const correctAnswer = sentences[currentIndex].correctAnswer;
+            const optionButtons = optionsContainer.getElementsByClassName('optionBtn');
+            
+            // Clear previous styles
+            for (let btn of optionButtons) {
+                btn.classList.remove('correct', 'wrong');
+                btn.disabled = !isFreeMode; // Only disable buttons in Test Mode
+            }
+
+            // Find and style the selected button
+            for (let btn of optionButtons) {
+                if (btn.textContent === selectedAnswer) {
+                    if (selectedAnswer === correctAnswer) {
+                        indicator.style.background = '#B7D7AA';
+                                                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #000000;">${sentences[currentIndex].translation}</div>
+                `;
+                        btn.classList.add('correct');
+                        correctAudio.play().catch(error => {
+                            console.error('Correct audio playback failed:', error);
+                        });
+                    } else {
+                        indicator.style.background = '#CE6D5E';
+                                                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #000000;">${sentences[currentIndex].translation}</div>
+                `;
+                        btn.classList.add('wrong');
+                        wrongAudio.play().catch(error => {
+                            console.error('Wrong audio playback failed:', error);
+                        });
+                    }
+                }
+            }
+
+            if (!isFreeMode) {
+                userAnswers[currentIndex] = selectedAnswer;
+                if (selectedAnswer === correctAnswer && !correctSentences.has(currentIndex)) {
+                    correctCount++;
+                    correctSentences.add(currentIndex);
+                    wrongSentences.delete(currentIndex);
+                } else if (selectedAnswer !== correctAnswer && !correctSentences.has(currentIndex)) {
+                    wrongSentences.add(currentIndex);
+                }
+                updateScore();
+
+                // Auto-move to next sentence in Test Mode
+                const audioToWait = (selectedAnswer === correctAnswer) ? correctAudio : wrongAudio;
+                audioToWait.onended = () => {
+                    if (userAnswers.length === sentences.length) {
+                        showResults();
+                    } else {
+                        setTimeout(() => {
+                            moveSentence(1);
+                        }, 200);
+                    }
+                };
+            } else if (isFreeMode && autoContinue && selectedAnswer === correctAnswer) {
+                // Auto-move in Free Mode only if answer is correct and autoContinue is enabled
+                correctAudio.onended = () => {
+                    setTimeout(() => {
+                        moveSentence(1);
+                    }, 200);
+                };
+            } else {
+                correctAudio.onended = null;
+                wrongAudio.onended = null;
+            }
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = `${correctCount}/${sentences.length}`;
+            scoreDisplay.style.display = 'block'; // Hiển thị score trong Test Mode
+        }
+
+        function showResults() {
+            let resultText = `练习完成！\n正确答案数量：${correctCount}/${sentences.length}\n正确率：${((correctCount / sentences.length) * 100).toFixed(2)}%\n错误题目：`;
+            wrongSentences.forEach(index => {
+                resultText += `\n第${index + 1}题：\n你的选择：${userAnswers[index] || '未选择'}\n正确答案：${sentences[index].correctAnswer}\n`;
+            });
+            if (wrongSentences.size === 0) {
+                resultText += '\n全部正确！';
+            }
+            resultsDisplay.textContent = resultText;
+            resultsDisplay.style.display = 'block';
+        }
+
+        prevBtn.onclick = () => {
+            moveSentence(-1);
+        };
+
+        nextBtn.onclick = () => {
+            moveSentence(1);
+        };
+
+        replayBtn.onclick = () => {
+            playCurrentSentence();
+        };
+
+        freeModeBtn.onclick = () => {
+            isFreeMode = true;
+            freeModeBtn.classList.add('active-mode');
+            testModeBtn.classList.remove('active-mode');
+            autoContinueBtn.disabled = false;
+            autoContinueBtn.classList.remove('disabled');
+            showHideBtn.disabled = false;
+            showHideBtn.classList.remove('disabled');
+            scoreDisplay.style.display = 'none';
+            wrongSentencesDisplay.style.display = 'none';
+            resultsDisplay.style.display = 'none';
+            updateSentenceDisplay();
+        };
+
+        testModeBtn.onclick = () => {
+            isFreeMode = false;
+            testModeBtn.classList.add('active-mode');
+            freeModeBtn.classList.remove('active-mode');
+            autoContinueBtn.disabled = true;
+            autoContinueBtn.classList.add('disabled');
+            showHideBtn.disabled = true;
+            showHideBtn.classList.add('disabled');
+            showHideBtn.classList.remove('active-mode');
+            showAnswer = false;
+            scoreDisplay.style.display = 'block';
+            currentIndex = 0;
+            correctCount = 0;
+            correctSentences.clear();
+            wrongSentences.clear();
+            userAnswers = [];
+            for (let i = 0; i < sentences.length; i++) {
+                wrongSentences.add(i);
+            }
+            updateSentenceDisplay();
+        };
+
+        autoContinueBtn.onclick = () => {
+            if (isFreeMode) {
+                autoContinue = !autoContinue;
+                autoContinueBtn.classList.toggle('active-mode');
+                if (!autoContinue) {
+                    correctAudio.onended = null;
+                }
+            }
+        };
+
+        showHideBtn.onclick = () => {
+            if (isFreeMode) {
+                showAnswer = !showAnswer;
+                showHideBtn.classList.toggle('active-mode');
+                updateSentenceDisplay();
+            }
+        };
+
+        sentenceNumber.onchange = () => {
+            if (!isPlaying) {
+                const num = parseInt(sentenceNumber.value) - 1;
+                if (!isNaN(num) && num >= 0 && num < sentences.length) {
+                    currentIndex = num;
+                    updateSentenceDisplay();
+                    playCurrentSentence();
+                } else {
+                    alert(`输入范围： 1 到 ${sentences.length}`);
+                    updateSentenceDisplay();
+                }
+            }
+        };
+
+        sentenceNumber.onkeydown = (e) => {
+            if (!isPlaying) {
+                if (e.key === 'ArrowLeft') {
+                    moveSentence(-1);
+                }
+                if (e.key === 'ArrowRight') {
+                    moveSentence(1);
+                }
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>
